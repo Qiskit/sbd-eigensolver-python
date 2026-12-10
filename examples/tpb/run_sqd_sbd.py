@@ -51,7 +51,13 @@ import numpy as np
 from mpi4py import MPI
 from pyscf import ao2mo, tools
 from qiskit.primitives import BitArray
-from qiskit_addon_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonian
+
+try:
+    from qiskit_sqd.counts import generate_counts_bipartite_hamming
+    from qiskit_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonian
+except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
+    from qiskit_addon_sqd.counts import generate_counts_bipartite_hamming
+    from qiskit_addon_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonian
 
 # Subspace policies arrived in qiskit-addon-sqd 0.14.0 (#369). On an older addon the
 # loop's own default schedule is the only one, selected by passing
@@ -59,9 +65,12 @@ from qiskit_addon_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonia
 # Other policies (e.g. Trim SQD) are not exposed as flags; examples/tpb/README.md
 # shows how to pass one from Python.
 try:
-    from qiskit_addon_sqd.fermion import StandardPolicy
-except ImportError:  # qiskit-addon-sqd < 0.14.0
-    StandardPolicy = None
+    from qiskit_sqd.fermion import StandardPolicy
+except ImportError:
+    try:
+        from qiskit_addon_sqd.fermion import StandardPolicy
+    except ImportError:  # qiskit-addon-sqd < 0.14.0
+        StandardPolicy = None
 
 
 def parse_args():
@@ -486,7 +495,6 @@ def main():
         # Stand-in for hardware counts, at the target Hamming weights. Uniform
         # strings get postselected away: survival is C(norb,ne)^2 / 4^norb,
         # ~6e-6 for H2O (5 of 24).
-        from qiskit_addon_sqd.counts import generate_counts_bipartite_hamming
         counts = generate_counts_bipartite_hamming(
             args.samples,
             norb * 2,
