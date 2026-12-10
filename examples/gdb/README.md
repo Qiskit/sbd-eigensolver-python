@@ -184,13 +184,13 @@ for that.
 ### Feeding QPU samples in: `--subspace-from strings`
 
 `--strings-file` takes a plain text file, one `2*norb`-bit determinant per line — not a
-counts JSON. Converting a qiskit-addon-sqd counts file means two steps, and the second
+counts JSON. Converting a qiskit-sqd counts file means two steps, and the second
 one is not optional:
 
 1. **Postselect** on the target Hamming weight per spin sector. `recover_configurations`
    and friends do this in the SQD loop; doing it here keeps determinants with the wrong
    electron count out of the subspace.
-2. **Interleave the bits.** qiskit-addon-sqd emits `[beta | alpha]` — the two halves
+2. **Interleave the bits.** qiskit-sqd emits `[beta | alpha]` — the two halves
    concatenated — while GDB wants them interleaved, bit `2*i` alpha orbital `i` and bit
    `2*i + 1` beta orbital `i`. The drivers expose the conversion as `interleave()`.
 

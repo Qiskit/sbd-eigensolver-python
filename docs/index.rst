@@ -9,7 +9,7 @@ determinants. The bindings are MPI-parallel and run on CPUs or, where a suitable
 toolchain is available, on NVIDIA or AMD GPUs.
 
 The main use is as the eigensolver of a sample-based quantum diagonalization (SQD)
-loop from `qiskit-addon-sqd <https://github.com/Qiskit/qiskit-addon-sqd>`__. SBD's
+loop from `qiskit-sqd <https://github.com/Qiskit/qiskit-sqd>`__. SBD's
 solvers can also be called directly.
 
 What it does
@@ -60,7 +60,7 @@ SBD as the solver of an SQD loop
 --------------------------------
 
 Pass :func:`sbd.sbd_solver.solve_sci_batch` as the ``sci_solver`` of
-``qiskit-addon-sqd``'s ``diagonalize_fermionic_hamiltonian``, and launch under MPI as
+``qiskit-sqd``'s ``diagonalize_fermionic_hamiltonian``, and launch under MPI as
 usual. Every rank calls the solver, and SBD decomposes each diagonalization across
 them:
 
@@ -68,7 +68,7 @@ them:
 
     from functools import partial
 
-    from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian
+    from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian
     from sbd.device_config import DeviceConfig
     from sbd.sbd_solver import solve_sci_batch
 
@@ -86,11 +86,11 @@ them:
         symmetrize_spin=True,
     )
 
-With ``qiskit-addon-sqd`` 0.14.0 or later, SBD can also choose which determinants
-carry into the next iteration, by setting ``"carryover_type"`` in ``sbd_config``. With
-``carryover_type = 1`` the wavefunction never leaves SBD.
+SBD can also choose which determinants carry into the next iteration, by setting
+``"carryover_type"`` in ``sbd_config``. With ``carryover_type = 1`` the wavefunction
+never leaves SBD.
 
-The loop uses TPB only: qiskit-addon-sqd's fermion solver assumes the subspace is a
+The loop uses TPB only: qiskit-sqd's fermion solver assumes the subspace is a
 product of alpha and beta string lists, a restriction inherited from PySCF
 (`Qiskit/qiskit-sqd#389 <https://github.com/Qiskit/qiskit-sqd/issues/389>`__). For
 GDB, call :func:`sbd.gdb_diag` directly.

@@ -20,7 +20,7 @@ some determinants the opposite sign. Energies, SBD's own RDMs (``SCIResult.rdm1`
 difference, which is why only these comparisons catch it.
 
 Each case solves one subspace twice -- with SBD through ``solve_sci``, and with
-qiskit-addon-sqd's PySCF solver -- and compares the states, not just the energies.
+qiskit-sqd's PySCF solver -- and compares the states, not just the energies.
 The subspaces are full spaces and seeded random truncations of them: a small
 truncation can happen to need no sign change at all, so a lone small case can pass
 by accident.
@@ -34,13 +34,8 @@ import numpy as np
 import pytest
 
 pyscf = pytest.importorskip("pyscf", reason="pyscf builds the reference Hamiltonians")
-try:
-    from qiskit_sqd import fermion
-except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-    fermion = pytest.importorskip(
-        "qiskit_addon_sqd.fermion",
-        reason="qiskit-sqd provides SCIState and the reference solver",
-    )
+fermion = pytest.importorskip("qiskit_sqd.fermion",
+                              reason="qiskit-sqd provides SCIState and the reference solver")
 
 from pyscf import ao2mo, gto, scf  # noqa: E402
 

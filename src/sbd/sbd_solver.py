@@ -11,10 +11,10 @@
 # that they have been altered from the originals.
 
 """
-SBD solver wrapper compatible with qiskit-addon-sqd interface.
+SBD solver wrapper compatible with qiskit-sqd interface.
 
 This module provides functions that wrap the SBD (Selected Basis Diagonalization)
-library to be compatible with the qiskit-addon-sqd diagonalize_fermionic_hamiltonian
+library to be compatible with the qiskit-sqd diagonalize_fermionic_hamiltonian
 interface, similar to how qiskit-addon-dice-solver works.
 """
 
@@ -112,8 +112,8 @@ def solve_sci(
     """
     if SCIResult is None:
         raise ImportError(
-            "qiskit-addon-sqd is required for solve_sci. "
-            "Install with: pip install qiskit-addon-sqd"
+            "qiskit-sqd is required for solve_sci. "
+            "Install with: pip install qiskit-sqd"
         )
     backend = _resolve_backend(device_config)
 
@@ -213,7 +213,7 @@ def _solve_sci_core(
         # Placeholder: only rank 0 is given the energy and the wavefunction. With
         # skip_wf there is no SCIState to stand in, so carry an empty carryover
         # instead -- a result with neither field satisfies no caller, and
-        # qiskit-addon-sqd rejects it outright. The empty arrays take the dtype rank 0's
+        # qiskit-sqd rejects it outright. The empty arrays take the dtype rank 0's
         # strings have, so a caller comparing ranks sees one type.
         empty = np.array([], dtype=_ci_string_dtype(norb))
         placeholder = {"carryover": (empty, empty.copy())} if skip_wf else {}
@@ -256,7 +256,7 @@ def _solve_sci_core(
     # carryover_type=1 / ratio=0.1, and the previous code answered the mismatch by
     # substituting a uniform array: a correctly-shaped, normalised matrix that
     # looks like a wavefunction and carries no information. That was silent, and
-    # it mattered -- qiskit-addon-sqd selects the next iteration's determinants by
+    # it mattered -- qiskit-sqd selects the next iteration's determinants by
     # amplitude magnitude (fermion.py, _carryover_* / weights_a / weights_b), so
     # every iteration after the first was seeded from uniform weights. See #19.
     #
@@ -313,7 +313,7 @@ def _solve_sci_core(
     rdm1, rdm2 = assemble_rdms(results, norb)
 
     # When SBD selected its own carryover, hand it to the loop rather than letting it
-    # re-derive the same choice by thresholding our amplitudes. qiskit-addon-sqd takes
+    # re-derive the same choice by thresholding our amplitudes. qiskit-sqd takes
     # a solver's carryover as given -- ``_select_carryover`` returns it before applying
     # any threshold, ratio or ranking -- so ``carryover_threshold`` does not apply AND
     # the order we hand over is the order a ``max_dim`` truncation will keep.
@@ -347,7 +347,7 @@ def _solve_sci_core(
 
 
 def _addon_accepts_carryover() -> bool:
-    """True when the installed qiskit-addon-sqd has ``SCIResult.carryover``.
+    """True when the installed qiskit-sqd has ``SCIResult.carryover``.
 
     The field arrived with qiskit-addon-sqd#369. On an older addon, passing it
     would be a TypeError, so the carryover is simply not reported and the loop
@@ -397,7 +397,7 @@ def _rank_by_marginal_weight(
             f"none of the {carryover.size} carryover determinants were in the "
             "diagonalized subspace, so none of them has a marginal weight and the "
             "order returned here would be SBD's canonical order, not a weight "
-            "ranking. qiskit-addon-sqd truncates the carryover to max_dim by keeping "
+            "ranking. qiskit-sqd truncates the carryover to max_dim by keeping "
             "the leading entries, so it would keep an arbitrary subset."
         )
 
@@ -475,7 +475,7 @@ def assemble_rdms(results: dict, norb: int) -> tuple[np.ndarray | None, np.ndarr
         one_p_rdm[s][i + L*j]                 = <c+_{i,s} c_{j,s}>
         two_p_rdm[s+2t][i + L*j + L^2*k + L^3*l] = <c+_{i,s} c+_{j,t} c_{l,t} c_{k,s}>
 
-    The result is in the order ``qiskit-addon-sqd``'s ``SCIResult`` expects, so that
+    The result is in the order ``qiskit-sqd``'s ``SCIResult`` expects, so that
     ``E = einsum("pr,pr->", rdm1, hcore) + 0.5 * einsum("prqs,prqs->", rdm2, eri)``
     plus the core energy.
 
@@ -736,7 +736,7 @@ def _sbd_dets_to_ci_strings(
 ) -> np.ndarray:
     """Convert SBD determinants to CI strings (integers).
 
-    The dtype follows qiskit-addon-sqd's ``bitstring_matrix_to_integers``: int64 up to
+    The dtype follows qiskit-sqd's ``bitstring_matrix_to_integers``: int64 up to
     63 orbitals, and an object array of Python ints from 64 on, where a CI string no
     longer fits a signed 64-bit integer.
     """
@@ -745,7 +745,7 @@ def _sbd_dets_to_ci_strings(
 
 
 def _ci_string_dtype(norb: int):
-    """The dtype that holds a ``norb``-orbital CI string, as qiskit-addon-sqd uses."""
+    """The dtype that holds a ``norb``-orbital CI string, as qiskit-sqd uses."""
     return np.int64 if norb < 64 else object
 
 

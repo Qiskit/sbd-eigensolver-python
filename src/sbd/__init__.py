@@ -1038,7 +1038,7 @@ def tpb_diag(fcidump, adet, bdet, sbd_data,
 
         Both files use SBD's sign convention, which orders a determinant's
         creation operators orbital by orbital (alpha 0, beta 0, alpha 1, ...).
-        PySCF, and so qiskit-addon-sqd's ``SCIState``, puts all alpha operators
+        PySCF, and so qiskit-sqd's ``SCIState``, puts all alpha operators
         before all beta ones, so some determinants differ in sign: multiply each
         amplitude by ``(-1) ** n``, where ``n`` counts, over the occupied beta
         orbitals ``p``, the occupied alpha orbitals above ``p``, before handing
@@ -1229,7 +1229,7 @@ def print_info():
 try:
     from . import sbd_solver
 except ImportError:
-    sbd_solver = None  # pyscf or qiskit-addon-sqd not installed
+    sbd_solver = None  # pyscf or qiskit-sqd not installed
 
 from . import analysis  # noqa: E402  (PySCF is imported only by its exact method)
 

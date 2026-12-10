@@ -12,7 +12,7 @@
 
 """``solve_sci`` past 63 orbitals, where a CI string no longer fits an int64.
 
-qiskit-addon-sqd hands the solver CI strings as Python ints from 64 orbitals on
+qiskit-sqd hands the solver CI strings as Python ints from 64 orbitals on
 (``bitstring_matrix_to_integers``), and SBD packs any width into words of
 ``bit_length`` bits. Our conversion back to CI strings used to force int64, so
 ``solve_sci`` failed with ``OverflowError`` at 64 orbitals on every backend.
@@ -35,7 +35,6 @@ on two.
 
 from __future__ import annotations
 
-import importlib
 import json
 import os
 import shutil
@@ -55,10 +54,7 @@ SCRIPT = r"""
 import json, sys
 import numpy as np
 from pyscf import ao2mo, gto, scf
-try:
-    from qiskit_sqd import fermion
-except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-    from qiskit_addon_sqd import fermion
+from qiskit_sqd import fermion
 import sbd
 from sbd.device_config import DeviceConfig
 from sbd.sbd_solver import solve_sci
@@ -133,16 +129,9 @@ def _device(device_config):
     return device_config.device if device_config is not None else "cpu"
 
 
-def _importorskip_sqd(submodule, reason=None):
-    try:
-        return importlib.import_module(f"qiskit_sqd.{submodule}")
-    except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-        return pytest.importorskip(f"qiskit_addon_sqd.{submodule}", reason=reason)
-
-
 def _require_dependencies():
     pytest.importorskip("pyscf", reason="pyscf builds the reference Hamiltonian")
-    _importorskip_sqd("fermion", reason="qiskit-sqd provides solve_sci")
+    pytest.importorskip("qiskit_sqd.fermion", reason="qiskit-sqd provides solve_sci")
 
 
 def _run_script(device, launcher=()):
@@ -233,8 +222,8 @@ def test_occupations_at_any_width(norb):
 
 
 def test_ci_string_dtype_matches_the_addon():
-    """The int64/object switch sits where qiskit-addon-sqd's does."""
-    counts = _importorskip_sqd("counts")
+    """The int64/object switch sits where qiskit-sqd's does."""
+    counts = pytest.importorskip("qiskit_sqd.counts")
     for norb in (63, 64):
         matrix = np.zeros((1, norb), dtype=bool)
         matrix[0, 0] = True
@@ -250,7 +239,7 @@ def test_enlarge_driver_unpacks_strings_at_any_width(norb):
     same width rule: a uint64 array cannot hold the Python ints it gets from 64
     orbitals on.
     """
-    counts = _importorskip_sqd("counts")
+    counts = pytest.importorskip("qiskit_sqd.counts")
     import importlib.util
     import pathlib
 
