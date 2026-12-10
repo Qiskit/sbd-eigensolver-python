@@ -60,7 +60,7 @@ the solver options `--sbd_*`. `python run_sbd_diag.py --help` lists them all.
 
 ### 2. run_sqd_sbd.py — SQD Loop with SBD Solver
 
-Runs the self-consistent SQD workflow (qiskit-addon-sqd) using SBD as the
+Runs the self-consistent SQD workflow (qiskit-sqd) using SBD as the
 eigensolver backend. Supports two bitstring input modes:
 
 - `--counts FILE` — load bitstrings from a count_dict.json
@@ -86,7 +86,7 @@ mpirun -np 8 python -u run_sqd_sbd.py --fcidump /path/to/fci_dump.txt --device g
 produced by a quantum device or simulator. Each bitstring has length `2 × NORB`
 and is laid out as **`[beta | alpha]`**: the first `NORB` bits are beta
 (spin-down), the last `NORB` are alpha (spin-up), and within each half **orbital 0
-is the rightmost bit**. qiskit-addon-sqd postselects the last `NORB` bits on
+is the rightmost bit**. qiskit-sqd postselects the last `NORB` bits on
 `num_elec_a` and the first `NORB` on `num_elec_b`.
 
 For H2O (NORB=24, 5α+5β) the Hartree–Fock configuration — the five lowest
@@ -119,14 +119,14 @@ carries into the next iteration instead of SQD; see
 [SBD-selected carryover](#sbd-selected-carryover). Run
 `python run_sqd_sbd.py --help` for the full list, which is grouped by layer.
 
-**Requirements:** see [SBD in an SQD loop](../../README.md#sbd-in-an-sqd-loop) in the top-level README (`pyscf`, `qiskit`, `qiskit-addon-sqd`). `--sbd_carryover_type` needs `qiskit-addon-sqd >= 0.14.0`; everything else works from `0.13.1`.
+**Requirements:** see [SBD in an SQD loop](../../README.md#sbd-in-an-sqd-loop) in the top-level README (`pyscf`, `qiskit`, `qiskit-sqd`).
 
 See [SQD Parameters](#sqd-parameters) below for the full reference, grouped by SQD loop / SBD solver / MPI grid / checkpointing.
 
 ### 3. run_sqd_enlarge_subspace_sbd.py — SQD that grows its own subspace
 
 The SQD loop of `run_sqd_sbd.py`, plus one step between rounds: it expands the
-dominant determinants of the state just solved with qiskit-addon-sqd's
+dominant determinants of the state just solved with qiskit-sqd's
 `enlarge_batch_from_transitions` (same-spin single excitations) and passes them to the
 next round as `include_configurations`. It runs one SQD iteration per round in its own
 loop, and stops when the expansion adds nothing new or the energy and occupancies stop
@@ -178,7 +178,7 @@ quantum device, repairs the noisy ones against an orbital-occupancy estimate
 (**configuration recovery**), subsamples them into batches, and diagonalizes
 each batch. What makes it a *loop* is that two results feed back into the next
 iteration. Three sources, concatenated in this priority order inside
-qiskit-addon-sqd's `diagonalize_fermionic_hamiltonian` (`fermion.py`):
+qiskit-sqd's `diagonalize_fermionic_hamiltonian` (`fermion.py`):
 
 ```
 strs_a = include_a  ++  carryover_strings_a  ++  samples_a    then dedupe, truncate to max_dim, sort
@@ -228,7 +228,7 @@ prints an OOM warning when it detects this.
 | `--counts FILE` | Load hardware bitstrings from a JSON file (use this or `--samples`) | none — falls back to `--samples` if omitted |
 | `--samples N` | Generate N random bitstrings at the target Hamming weights; plumbing check only, energy not meaningful | `3000` (only used when `--counts` is omitted) |
 | `--samples_per_batch` | Dominant control on subspace dimension. With `--symmetrize_spin 1` the alpha and beta string sets are merged, so the subspace is up to `(2N)^2`, not `N^2` | `3000` |
-| `--symmetrize_spin` | `1` (default): merge the alpha and beta string pools every iteration, forcing `ci_strs_a == ci_strs_b`. SBD itself supports distinct alpha/beta determinant sets — this is purely a qiskit-addon-sqd loop-layer setting. `0`: sample and carry over alpha and beta independently, allowing them to differ | `1` |
+| `--symmetrize_spin` | `1` (default): merge the alpha and beta string pools every iteration, forcing `ci_strs_a == ci_strs_b`. SBD itself supports distinct alpha/beta determinant sets — this is purely a qiskit-sqd loop-layer setting. `0`: sample and carry over alpha and beta independently, allowing them to differ | `1` |
 | `--num_batches` | Independent subsamples per iteration; occupancies are averaged across them | `1` (`run_sqd_enlarge_subspace_sbd.py`) / `3` (`run_sqd_sbd.py`) |
 | `--sqd_carryover_threshold` | `run_sqd_sbd.py` only. `\|coefficient\|` cutoff for carrying a determinant into the next iteration's sample pool. **Lower it to carry more.** Has no effect when `--sbd_carryover_type` is non-zero (the driver warns) | `1e-4` |
 | `--enlarge_threshold` | `run_sqd_enlarge_subspace_sbd.py` only — the analogous "carry more" knob for that driver, but structurally different: it gates which *pairs* get expanded into single excitations via `enlarge_batch_from_transitions`, not which determinants survive into resampling. **Lower it to expand more pairs per round** | `1e-4` |
@@ -275,8 +275,7 @@ For reference, upstream's own `TPB_SBD` struct defaults are looser still (`max_i
 
 By default SQD picks the next iteration's carryover by thresholding the amplitudes
 SBD returns. These flags let SBD pick it instead, using its own carryover rules, and
-report the result through `SCIResult.carryover` (`qiskit-addon-sqd >= 0.14.0`). SQD
-then uses SBD's selection as given: `--sqd_carryover_threshold` stops applying, and the
+report the result through `SCIResult.carryover`. SQD then uses SBD's selection as given: `--sqd_carryover_threshold` stops applying, and the
 order SBD's carryover comes in is the order a `--max_dim` truncation keeps.
 
 | Parameter | What it controls | Default |
@@ -303,16 +302,15 @@ the whole solved subspace, so `--resume_from` seeds from that smaller set.
 
 ### Using a different subspace policy (Trim SQD)
 
-`qiskit-addon-sqd >= 0.14.0` lets the loop run a different per-iteration schedule,
-passed as a `policy`. The driver always uses the default, `StandardPolicy`, and does
-not expose others as flags. To try **Trim SQD** (`qiskit_addon_sqd.trim.TrimPolicy`),
+The loop can run a different per-iteration schedule, passed as a `policy`. The driver always uses the default, `StandardPolicy`, and does
+not expose others as flags. To try **Trim SQD** (`qiskit_sqd.trim.TrimPolicy`),
 pass it from Python, with SBD as the solver as usual:
 
 ```python
 from functools import partial
 
-from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian
-from qiskit_addon_sqd.trim import TrimPolicy
+from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian
+from qiskit_sqd.trim import TrimPolicy
 from sbd.sbd_solver import solve_sci_batch
 
 num_batches = 4
@@ -511,5 +509,5 @@ Smaller thresholds = more determinants = higher accuracy.
 - [`../gdb/README.md`](../gdb/README.md) — the general determinant basis, which
   decomposes over MPI differently
 - [Repository README](../../README.md) — Installation, API reference
-- [qiskit-addon-sqd](https://github.com/Qiskit/qiskit-addon-sqd) — the SQD loop,
+- [qiskit-sqd](https://github.com/Qiskit/qiskit-sqd) — the SQD loop,
   `SubspacePolicy`, `StandardPolicy` and `TrimPolicy`

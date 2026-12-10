@@ -10,11 +10,11 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 
-"""Exercise the qiskit-addon-sqd-facing entry points, serially and under MPI.
+"""Exercise the qiskit-sqd-facing entry points, serially and under MPI.
 
 Two things are checked here that ``test_reference_energies.py`` does not cover.
 
-The first is ``solve_sci_batch``, the wrapper qiskit-addon-sqd is meant to be handed
+The first is ``solve_sci_batch``, the wrapper qiskit-sqd is meant to be handed
 as its ``sci_solver``. Unlike ``tpb_diag_from_files``, it takes the Hamiltonian as
 in-memory tensors, so with no ``fcidump_path`` it has rank 0 write a regenerated
 FCIDUMP into a temporary directory and broadcast the path for every rank to open.
@@ -239,7 +239,7 @@ def test_published_energy_mpi(data_dir, device_config):
     _check_published_energy(data_dir, device_config)
 
 
-# --- the full qiskit-addon-sqd loop --------------------------------------------------
+# --- the full qiskit-sqd loop --------------------------------------------------
 #
 # Sampled rather than fixed, so the subspace depends on upstream's recovery and
 # subsampling. The energy is therefore bracketed rather than pinned: this case is here
@@ -250,7 +250,7 @@ def test_published_energy_mpi(data_dir, device_config):
 def _check_diagonalize_fermionic_hamiltonian(
     data_dir, device_config, counts_path, carryover_type=0
 ):
-    """Run the qiskit-addon-sqd loop with SBD as the solver.
+    """Run the qiskit-sqd loop with SBD as the solver.
 
     ``carryover_type=1`` drives the SBD-selected carryover path end to end: the loop
     must accept ``sci_state=None``, take SBD's carryover in place of its own
@@ -262,19 +262,17 @@ def _check_diagonalize_fermionic_hamiltonian(
 
     from mpi4py import MPI
 
-    try:
-        from qiskit_sqd import fermion
-    except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-        fermion = pytest.importorskip(
-            "qiskit_addon_sqd.fermion",
-            reason="qiskit-sqd is needed for the self-consistent loop",
-        )
+    pytest.importorskip(
+        "qiskit_sqd",
+        reason="qiskit-sqd is needed for the self-consistent loop",
+    )
     from qiskit.primitives import BitArray
+    from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian
 
     from sbd.sbd_solver import _addon_accepts_carryover, solve_sci_batch
 
     if carryover_type and not _addon_accepts_carryover():
-        pytest.skip("installed qiskit-addon-sqd has no SCIResult.carryover")
+        pytest.skip("installed qiskit-sqd has no SCIResult.carryover")
 
     comm = MPI.COMM_WORLD
     hcore, eri, nuclear_repulsion = _load_hamiltonian(data_dir)
@@ -298,7 +296,7 @@ def _check_diagonalize_fermionic_hamiltonian(
     # the control process only, which is also the only rank that asserts below.
     iterations = []
 
-    result = fermion.diagonalize_fermionic_hamiltonian(
+    result = diagonalize_fermionic_hamiltonian(
         hcore,
         eri,
         bit_array,
@@ -456,7 +454,7 @@ def _check_sbd_carryover_is_weight_ordered(
     from sbd.sbd_solver import _addon_accepts_carryover, solve_sci_batch
 
     if not _addon_accepts_carryover():
-        pytest.skip("installed qiskit-addon-sqd has no SCIResult.carryover")
+        pytest.skip("installed qiskit-sqd has no SCIResult.carryover")
 
     comm = MPI.COMM_WORLD
     hcore, eri, _ = _load_hamiltonian(data_dir)

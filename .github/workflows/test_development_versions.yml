@@ -48,18 +48,12 @@ jobs:
           cd qiskit-sqd
           git rev-parse HEAD
           python -m build --wheel
-      # Upstream main is now distributed as qiskit-sqd, while pyproject.toml still
-      # names the released qiskit-addon-sqd. pip rejects a wheel whose name does not
-      # match the requirement, so rename the requirement before pinning it.
       - name: Pin development versions
         shell: bash
-        run: |
-          sed -i 's/"qiskit-addon-sqd>=/"qiskit-sqd>=/' pyproject.toml
-          extremal-python-dependencies pin-dependencies --inplace \
-            "qiskit-sqd @ file:$(echo qiskit-sqd/dist/*.whl)"
-      # The notebook still imports qiskit_addon_sqd, which upstream main no longer
-      # provides, so it is left out until it moves to the new name.
+        run: >-
+          extremal-python-dependencies pin-dependencies --inplace
+          "qiskit-sqd @ file:$(echo qiskit-sqd/dist/*.whl)"
       - name: Test using tox environments
         shell: bash
         run: |
-          tox -e py,mpi
+          tox -e py,notebook,mpi

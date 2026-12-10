@@ -269,7 +269,7 @@ def _interleave(alpha: str, beta: str) -> str:
 def _counts_as_files(tmp_path):
     """The bundled counts file written both correctly and incorrectly.
 
-    qiskit-addon-sqd emits ``[beta | alpha]`` concatenated; GDB wants the two
+    qiskit-sqd emits ``[beta | alpha]`` concatenated; GDB wants the two
     interleaved. The "wrong" file is that raw concatenation, which is the mistake
     a first conversion actually makes.
     """
