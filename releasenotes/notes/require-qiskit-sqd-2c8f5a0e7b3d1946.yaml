@@ -1,0 +1,8 @@
+---
+upgrade:
+  - |
+    The ``test`` and ``notebook-dependencies`` extras now require
+    ``qiskit-sqd`` in place of ``qiskit-addon-sqd``, and the SQD drivers in
+    ``examples/tpb/`` import ``qiskit_sqd`` only. :mod:`sbd.sbd_solver`
+    still falls back to ``qiskit_addon_sqd`` when ``qiskit_sqd`` is not
+    installed.

@@ -16,12 +16,12 @@ Same self-consistent SQD machinery as run_sqd_sbd.py (sampling, configuration
 recovery, SBD as sci_solver) but with one structural difference: this driver
 calls diagonalize_fermionic_hamiltonian with max_iterations=1 itself, in an
 outer Python loop, and between calls takes the solved wavefunction's dominant
-determinant pairs, expands them via qiskit_addon_sqd.fermion's own
+determinant pairs, expands them via qiskit_sqd.fermion's own
 enlarge_batch_from_transitions (single excitations, both spin channels), and
 feeds the result forward as next round's include_configurations. That is the
 same general idea as SBD's own --sbd_carryover_type 2/3 (see "SBD-selected
 carryover" in README.md here), implemented instead with
-qiskit-addon-sqd's own excitation-generation utility, so it works with any
+qiskit-sqd's own excitation-generation utility, so it works with any
 sci_solver, not just SBD, and needs only plain upstream SBD when SBD is used
 as the solver here.
 
@@ -60,19 +60,14 @@ import numpy as np
 from mpi4py import MPI
 from pyscf import ao2mo, tools
 from qiskit.primitives import BitArray
-
-try:
-    from qiskit_sqd.counts import bitstring_matrix_to_integers, generate_counts_bipartite_hamming
-    from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
-except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-    from qiskit_addon_sqd.counts import bitstring_matrix_to_integers, generate_counts_bipartite_hamming
-    from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
+from qiskit_sqd.counts import bitstring_matrix_to_integers, generate_counts_bipartite_hamming
+from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
 
 
 def parse_args():
     p = argparse.ArgumentParser(
         description="SQD with SBD solver, growing its own subspace via single "
-                     "excitations (qiskit-addon-sqd's enlarge_batch_from_transitions) "
+                     "excitations (qiskit-sqd's enlarge_batch_from_transitions) "
                      "between outer iterations, instead of relying only on sampling.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
@@ -100,7 +95,7 @@ def parse_args():
                        help="1 (default): merge the alpha and beta string pools "
                             "every round, forcing ci_strs_a == ci_strs_b -- SBD "
                             "itself supports distinct alpha/beta determinant "
-                            "sets, but qiskit-addon-sqd's own loop does not "
+                            "sets, but qiskit-sqd's own loop does not "
                             "when this is on. 0: sample and carry over alpha "
                             "and beta independently, allowing them to differ.")
     loop.add_argument("--num_batches", type=int, default=1,

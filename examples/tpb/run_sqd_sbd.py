@@ -10,7 +10,7 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 
-"""SQD loop using SBD solver with qiskit-addon-sqd.
+"""SQD loop using SBD solver with qiskit-sqd.
 
 Runs the self-consistent SQD workflow: subsample bitstrings into batches,
 diagonalize via SBD, update occupancies, repeat.
@@ -51,26 +51,8 @@ import numpy as np
 from mpi4py import MPI
 from pyscf import ao2mo, tools
 from qiskit.primitives import BitArray
-
-try:
-    from qiskit_sqd.counts import generate_counts_bipartite_hamming
-    from qiskit_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonian
-except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
-    from qiskit_addon_sqd.counts import generate_counts_bipartite_hamming
-    from qiskit_addon_sqd.fermion import SCIResult, diagonalize_fermionic_hamiltonian
-
-# Subspace policies arrived in qiskit-addon-sqd 0.14.0 (#369). On an older addon the
-# loop's own default schedule is the only one, selected by passing
-# carryover_threshold= directly, so keep that path working rather than raising.
-# Other policies (e.g. Trim SQD) are not exposed as flags; examples/tpb/README.md
-# shows how to pass one from Python.
-try:
-    from qiskit_sqd.fermion import StandardPolicy
-except ImportError:
-    try:
-        from qiskit_addon_sqd.fermion import StandardPolicy
-    except ImportError:  # qiskit-addon-sqd < 0.14.0
-        StandardPolicy = None
+from qiskit_sqd.counts import generate_counts_bipartite_hamming
+from qiskit_sqd.fermion import SCIResult, StandardPolicy, diagonalize_fermionic_hamiltonian
 
 
 def parse_args():
@@ -90,11 +72,11 @@ def parse_args():
                    help="cpu | gpu (NVHPC Thrust) | gpu-omp = gpu-nvidia-omp "
                         "(NVHPC OpenMP target offload) | auto")
 
-    # ---- SQD: the self-consistent loop (qiskit-addon-sqd owns these) ----------
+    # ---- SQD: the self-consistent loop (qiskit-sqd owns these) ----------
     # These are the knobs a user reasons about. Unprefixed names that our tooling
     # already passes are kept as-is.
     sqd = p.add_argument_group(
-        "SQD loop (qiskit-addon-sqd)",
+        "SQD loop (qiskit-sqd)",
         "Controls the outer self-consistent loop: how it batches, when it stops, "
         "and what it carries from one iteration to the next.")
     sqd.add_argument("--samples_per_batch", type=int, default=3000,
@@ -105,7 +87,7 @@ def parse_args():
                      help="1 (default): merge the alpha and beta string pools "
                           "every iteration, forcing ci_strs_a == ci_strs_b -- "
                           "SBD itself supports distinct alpha/beta determinant "
-                          "sets, but qiskit-addon-sqd's own loop does not when "
+                          "sets, but qiskit-sqd's own loop does not when "
                           "this is on. 0: sample and carry over alpha and beta "
                           "independently, allowing them to differ.")
     sqd.add_argument("--num_batches", type=int, default=3)
@@ -245,10 +227,7 @@ def parse_args():
                           "large subspace size. Types 2 and 3 keep the dump: they "
                           "singles-extend and SBD re-sorts the result into canonical "
                           "order, so the amplitudes are needed to restore the "
-                          "descending-weight order that SCIResult.carryover requires. "
-                          "Needs qiskit-addon-sqd >= 0.14.0 for SCIResult.carryover "
-                          "(added in #369); on an older addon the carryover is "
-                          "ignored and the dump always happens.")
+                          "descending-weight order that SCIResult.carryover requires.")
     sbd.add_argument("--sbd_carryover_ratio", type=float, default=None,
                      metavar="FLOAT",
                      help="Fraction of half-determinants to keep, ranked by "
@@ -323,11 +302,10 @@ def build_policy(args, rank):
     """Build the SQD subspace policy, and warn when its threshold cannot take effect.
 
     Returns ``(policy, kwargs)``, where ``kwargs`` is what to pass to
-    ``diagonalize_fermionic_hamiltonian``. Since qiskit-addon-sqd 0.14.0 the loop
-    raises if given both ``policy=`` and ``carryover_threshold=``, so the threshold
-    travels inside the policy; that keeps this driver usable as a template for a
-    different policy (see examples/tpb/README.md). On an older addon there are no
-    policies and the threshold is passed directly, which selects the same schedule.
+    ``diagonalize_fermionic_hamiltonian``. The loop raises if given both ``policy=``
+    and ``carryover_threshold=``, so the threshold travels inside the policy; that
+    keeps this driver usable as a template for a different policy (see
+    examples/tpb/README.md).
     """
     threshold_given = args.sqd_carryover_threshold is not None
     threshold = 1e-4 if args.sqd_carryover_threshold is None else args.sqd_carryover_threshold
@@ -342,8 +320,6 @@ def build_policy(args, rank):
               "Tune the selection with --sbd_carryover_ratio / "
               "--sbd_carryover_threshold instead.\n")
 
-    if StandardPolicy is None:
-        return None, {"carryover_threshold": threshold}
     policy = StandardPolicy(carryover_threshold=threshold)
     return policy, {"policy": policy}
 
@@ -644,8 +620,8 @@ def main():
             symmetrize_spin=bool(args.symmetrize_spin),
             callback=callback,
             seed=rand_seed,
-            # Either policy= or, on an addon older than 0.14.0, carryover_threshold=
-            # -- never both, which the loop rejects. See build_policy.
+            # policy= without carryover_threshold=, which the loop rejects alongside
+            # it. See build_policy.
             **policy_kwargs,
         )
     except RuntimeError as e:

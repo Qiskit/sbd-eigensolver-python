@@ -162,7 +162,7 @@ MPICC=$MPI_HOME/bin/mpicc python -m pip install --no-binary=mpi4py --no-cache-di
 python -c "from mpi4py import MPI; print(MPI.Get_library_version())"
 
 # only for the SQD examples (examples/tpb/run_sqd_sbd.py and .ipynb)
-pip install "qiskit-addon-sqd>=0.13.1"
+pip install qiskit-sqd
 
 # install sbd-eigensolver
 pip install sbd-eigensolver
