@@ -34,8 +34,13 @@ import numpy as np
 import pytest
 
 pyscf = pytest.importorskip("pyscf", reason="pyscf builds the reference Hamiltonians")
-fermion = pytest.importorskip("qiskit_addon_sqd.fermion",
-                              reason="qiskit-addon-sqd provides SCIState and the reference solver")
+try:
+    from qiskit_sqd import fermion
+except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
+    fermion = pytest.importorskip(
+        "qiskit_addon_sqd.fermion",
+        reason="qiskit-sqd provides SCIState and the reference solver",
+    )
 
 from pyscf import ao2mo, gto, scf  # noqa: E402
 

@@ -262,12 +262,14 @@ def _check_diagonalize_fermionic_hamiltonian(
 
     from mpi4py import MPI
 
-    pytest.importorskip(
-        "qiskit_addon_sqd",
-        reason="qiskit-addon-sqd is needed for the self-consistent loop",
-    )
+    try:
+        from qiskit_sqd import fermion
+    except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
+        fermion = pytest.importorskip(
+            "qiskit_addon_sqd.fermion",
+            reason="qiskit-sqd is needed for the self-consistent loop",
+        )
     from qiskit.primitives import BitArray
-    from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian
 
     from sbd.sbd_solver import _addon_accepts_carryover, solve_sci_batch
 
@@ -296,7 +298,7 @@ def _check_diagonalize_fermionic_hamiltonian(
     # the control process only, which is also the only rank that asserts below.
     iterations = []
 
-    result = diagonalize_fermionic_hamiltonian(
+    result = fermion.diagonalize_fermionic_hamiltonian(
         hcore,
         eri,
         bit_array,

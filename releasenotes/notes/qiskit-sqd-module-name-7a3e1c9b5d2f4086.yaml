@@ -1,0 +1,8 @@
+---
+features:
+  - |
+    :mod:`sbd.sbd_solver` now works with ``qiskit-sqd``, the new name of
+    ``qiskit-addon-sqd``, whose module is ``qiskit_sqd`` instead of
+    ``qiskit_addon_sqd``. It imports ``qiskit_sqd`` when installed and falls
+    back to ``qiskit_addon_sqd`` otherwise. The SQD drivers in
+    ``examples/tpb/`` accept either name the same way.
