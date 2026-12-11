@@ -59,7 +59,13 @@ import numpy as np
 from mpi4py import MPI
 from pyscf import ao2mo, tools
 from qiskit.primitives import BitArray
-from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
+
+try:
+    from qiskit_sqd.counts import bitstring_matrix_to_integers, generate_counts_bipartite_hamming
+    from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
+except ImportError:  # qiskit-addon-sqd, before the rename to qiskit-sqd
+    from qiskit_addon_sqd.counts import bitstring_matrix_to_integers, generate_counts_bipartite_hamming
+    from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian, enlarge_batch_from_transitions
 
 
 def parse_args():
@@ -274,7 +280,6 @@ def enlarge_via_singles(ci_strs_a, ci_strs_b, amplitudes, norb, threshold,
 
     augmented = np.asarray(enlarge_batch_from_transitions(bitstring_matrix, transitions))
 
-    from qiskit_addon_sqd.counts import bitstring_matrix_to_integers
     new_beta = bitstring_matrix_to_integers(augmented[:, :norb])
     new_alpha = bitstring_matrix_to_integers(augmented[:, norb:])
     return np.unique(new_alpha), np.unique(new_beta)
@@ -410,7 +415,6 @@ def main():
         if rank == 0:
             print(f"Loaded {bit_array.num_shots} bitstrings from {args.counts}")
     else:
-        from qiskit_addon_sqd.counts import generate_counts_bipartite_hamming
         counts = generate_counts_bipartite_hamming(
             args.samples, norb * 2,
             hamming_right=num_elec_a, hamming_left=num_elec_b, rand_seed=rand_seed,

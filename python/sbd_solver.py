@@ -46,10 +46,13 @@ except ImportError:
     pyscf_tools = None
 
 try:
-    from qiskit_addon_sqd.fermion import SCIResult, SCIState
+    from qiskit_sqd.fermion import SCIResult, SCIState
 except ImportError:
-    SCIResult = None
-    SCIState = None
+    try:  # qiskit-addon-sqd, before the rename to qiskit-sqd
+        from qiskit_addon_sqd.fermion import SCIResult, SCIState
+    except ImportError:
+        SCIResult = None
+        SCIState = None
 
 
 def _resolve_backend(device_config=None):
