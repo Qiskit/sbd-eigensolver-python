@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "mpi4py>=4.0.0",
-    "numpy>=1.26.0",
+    "numpy>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -42,7 +42,7 @@ test = [
     # extra rather than an opt-in one so that `tox -e py` and `tox -e mpi` cover that
     # path; the tests skip themselves if the imports are unavailable anyway.
     "qiskit-sqd>=1.0.0",
-    "pyscf>=2.9",
+    "pyscf>=2.15",
 ]
 nbtest = [
     "sbd-eigensolver[basetest]",
@@ -60,7 +60,7 @@ docs = [
 ]
 notebook-dependencies = [
     "qiskit-sqd>=1.0.0",
-    "pyscf>=2.9",
+    "pyscf>=2.15",
 ]
 
 [project.urls]
