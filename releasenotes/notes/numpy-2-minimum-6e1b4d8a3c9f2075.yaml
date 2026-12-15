@@ -1,0 +1,6 @@
+---
+upgrade:
+  - |
+    The minimum supported NumPy version is now 2.0 (was 1.26.0). The ``test``
+    and ``notebook-dependencies`` extras now require ``pyscf>=2.15`` (was
+    2.9). Both floors match ``qiskit-sqd``, which those extras require.

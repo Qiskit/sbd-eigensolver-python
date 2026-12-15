@@ -8,7 +8,7 @@ Direct access to SBD's solvers. For molecules, **TPB** (tensor-product basis)
 diagonalizes in the product of an alpha and a beta determinant list, and **GDB**
 (general determinant basis) in an explicit list of determinants, which is
 experimental. For lattice and spin models, **CAOP** diagonalizes a Hamiltonian
-written as creation and annihilation operators. For use inside a ``qiskit-addon-sqd``
+written as creation and annihilation operators. For use inside a ``qiskit-sqd``
 loop, see :mod:`sbd.sbd_solver` instead.
 
 The solvers, configurations and loaders take ``device=``, the backend to run on; None

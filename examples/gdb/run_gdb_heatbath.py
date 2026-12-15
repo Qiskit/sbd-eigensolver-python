@@ -258,7 +258,7 @@ def check_spin_weights(det, nelec, ms2, bit_length):
 
     A wrong bit order is the failure this catches, and it is worth catching here
     because it does not fail cleanly downstream: concatenated ``[beta | alpha]``
-    strings (what qiskit-addon-sqd emits) diagonalize to a plausible-looking
+    strings (what qiskit-sqd emits) diagonalize to a plausible-looking
     energy and only abort later inside the heatbath expansion. The occupation
     density cannot catch it either, since permuting bits preserves how many are
     set, so it still sums to the right electron count.
@@ -280,7 +280,7 @@ def check_spin_weights(det, nelec, ms2, bit_length):
         f"{int(got_a[first])} alpha, {int(got_b[first])} beta).\n"
         "  The usual cause is bit order: GDB expects alpha and beta INTERLEAVED "
         "(bit 2*i alpha orbital i, bit 2*i+1 beta orbital i), while "
-        "qiskit-addon-sqd emits them CONCATENATED as [beta | alpha]. Interleave "
+        "qiskit-sqd emits them CONCATENATED as [beta | alpha]. Interleave "
         "before packing -- see examples/gdb/README.md.\n"
         "  The other cause is samples that were never postselected on the target "
         "Hamming weight.\n"

@@ -4,7 +4,7 @@ Python bindings for [SBD](https://github.com/r-ccs-cms/sbd) (Selected Basis
 Diagonalization): MPI-parallel eigensolvers for a Hamiltonian projected onto a selected
 subspace, on CPUs and on NVIDIA or AMD GPUs. The main use is as the eigensolver of a
 sample-based quantum diagonalization (SQD) loop from
-[qiskit-addon-sqd](https://github.com/Qiskit/qiskit-addon-sqd); the solvers can also be
+[qiskit-sqd](https://github.com/Qiskit/qiskit-sqd); the solvers can also be
 called directly.
 
 **Documentation:** <https://qiskit.github.io/sbd-eigensolver-python/>, with the API
@@ -31,7 +31,7 @@ reference and release notes.
   `sbd.spectrum`.
 - **Energy variance and Epstein–Nesbet PT2** of a saved state, `sbd.analysis`: how far
   it is from the exact one. Runs on CPU with MPI + OpenMP across nodes.
-- **qiskit-addon-sqd integration**, `sbd.sbd_solver`: SBD as the `sci_solver` of the
+- **qiskit-sqd integration**, `sbd.sbd_solver`: SBD as the `sci_solver` of the
   SQD loop.
 
 ## Why the bindings
@@ -126,7 +126,7 @@ built), building against an existing host MPI, GPU-aware MPI, and fuller verific
 
 ```python
 from functools import partial
-from qiskit_addon_sqd.fermion import diagonalize_fermionic_hamiltonian
+from qiskit_sqd.fermion import diagonalize_fermionic_hamiltonian
 from sbd.device_config import DeviceConfig
 from sbd.sbd_solver import solve_sci_batch
 
@@ -147,17 +147,15 @@ result = diagonalize_fermionic_hamiltonian(
 
 Run it under `mpirun`, for example `mpirun -np 8 python my_sqd.py` with one rank per
 GPU: every rank calls the solver, and SBD spreads each diagonalization over them. No
-`sbd.init()` is needed. It requires qiskit-addon-sqd
-0.13.1 or later, for this distributed (SPMD) mode; SBD-selected carryover and subspace
-policies need 0.14.0 or later.
+`sbd.init()` is needed. It requires qiskit-sqd.
 
-- **TPB only.** qiskit-addon-sqd's fermion solver assumes the subspace is a product of
+- **TPB only.** qiskit-sqd's fermion solver assumes the subspace is a product of
   alpha and beta string lists, a restriction inherited from PySCF, so a GDB determinant
   list cannot be passed through it
   ([Qiskit/qiskit-sqd#389](https://github.com/Qiskit/qiskit-sqd/issues/389)). For
   GDB, call `gdb_diag` directly or use the drivers in
   [`examples/gdb/`](examples/gdb/README.md).
-- **Who chooses the next subspace.** By default qiskit-addon-sqd chooses the carryover
+- **Who chooses the next subspace.** By default qiskit-sqd chooses the carryover
   from the amplitudes SBD returns. With `"carryover_type"` in `sbd_config`, SBD chooses
   it instead; see [SBD-selected carryover](examples/tpb/README.md#sbd-selected-carryover)
   and [Trim SQD](examples/tpb/README.md#using-a-different-subspace-policy-trim-sqd).
