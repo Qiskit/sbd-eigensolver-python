@@ -46,6 +46,8 @@ jobs:
         run: |
           git clone https://github.com/Qiskit/qiskit-sqd
           cd qiskit-sqd
+          # The compiled extension builds against headers in this submodule.
+          git submodule update --init --depth 1
           git rev-parse HEAD
           python -m build --wheel
       # Upstream main is now distributed as qiskit-sqd, while pyproject.toml still
